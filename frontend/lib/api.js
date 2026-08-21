@@ -1,15 +1,8 @@
-import { getSession } from "next-auth/react";
+import { getSession, signOut } from "next-auth/react";
+import { toast } from "sonner";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
-/**
- * A centralized wrapper for making API requests to the backend.
- * It automatically attaches the Authorization token (from NextAuth session) if available.
- * 
- * Note: This implementation uses `getSession` from `next-auth/react` which is 
- * optimal for Client Components. For Server Components, you may need to pass
- * the token manually or use `getServerSession`.
- */
 export const apiFetch = async (endpoint, options = {}) => {
   const session = await getSession();
   const token = session?.backendJwt;
@@ -30,5 +23,15 @@ export const apiFetch = async (endpoint, options = {}) => {
 
   const formattedEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
 
-  return fetch(`${API_URL}${formattedEndpoint}`, config);
+  const response = await fetch(`${API_URL}${formattedEndpoint}`, config);
+
+  if (response.status === 401) {
+    if (typeof window !== "undefined") {
+      toast.error("Session expired. Please log in again.");
+      console.warn("Backend token expired or invalid. Logging out...");
+      signOut({ callbackUrl: "/" });
+    }
+  }
+
+  return response;
 };
