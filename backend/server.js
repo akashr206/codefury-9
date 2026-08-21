@@ -20,13 +20,11 @@ app.use(cors({
 }));
 app.use(cookieParser());
 
-// Database Connection
 mongoose
   .connect(process.env.MONGO_URI || "mongodb://localhost:27017/codefury")
   .then(() => console.log("MongoDB connected"))
   .catch((err) => console.error("MongoDB connection error:", err));
 
-// Routes
 app.post("/auth/login", loginWithGoogle);
 
 app.get("/api/me", requireAuth, (req, res) => {

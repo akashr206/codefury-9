@@ -19,15 +19,23 @@ export const loginWithGoogle = async (req, res) => {
       audience: process.env.GOOGLE_CLIENT_ID,
     });
     const payload = ticket.getPayload();
-    const { sub: googleId, email, name, picture } = payload;
+    const { sub: googleId, email, name, picture, email_verified } = payload;
 
-    // Find or create user
-    let user = await User.findOne({ googleId });
-    if (!user) {
+    if (!email_verified) {
+      return res.status(403).json({ error: "Google email is not verified." });
+    }
+
+    let user = await User.findOne({ email });
+    if (user) {
+      if (!user.googleId) {
+        user.googleId = googleId;
+        user.picture = user.picture || picture;
+        await user.save();
+      }
+    } else {
       user = await User.create({ googleId, email, name, picture });
     }
 
-    // Sign custom JWT
     const customJwt = jwt.sign(
       { userId: user._id, googleId, email },
       process.env.JWT_SECRET,
@@ -36,7 +44,7 @@ export const loginWithGoogle = async (req, res) => {
 
     res.json({ token: customJwt, user });
   } catch (error) {
-    console.error("Google authentication error:", error);
-    res.status(401).json({ error: "Invalid Google token" });
+    console.error("Authentication error:", error);
+    res.status(500).json({ error: "Internal authentication error" });
   }
 };

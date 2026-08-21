@@ -2,6 +2,7 @@
 
 import { useSession, signIn, signOut } from "next-auth/react";
 import { useState } from "react";
+import { apiFetch } from "../lib/api";
 
 export default function Home() {
   const { data: session, status } = useSession();
@@ -9,8 +10,7 @@ export default function Home() {
 
   const testBackendApi = async () => {
     try {
-      // Calling via Next.js proxy middleware we created
-      const res = await fetch("/backend-api/api/me");
+      const res = await apiFetch("/api/me");
       const data = await res.json();
       setBackendMessage(JSON.stringify(data, null, 2));
     } catch (error) {

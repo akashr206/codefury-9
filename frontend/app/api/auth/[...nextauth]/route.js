@@ -10,10 +10,8 @@ const handler = NextAuth({
   ],
   callbacks: {
     async jwt({ token, account }) {
-      // Initial sign in
       if (account && account.provider === "google") {
         try {
-          // Send the Google id_token to our Express backend
           const res = await fetch("http://localhost:8080/auth/login", {
             method: "POST",
             headers: {
@@ -22,6 +20,7 @@ const handler = NextAuth({
             body: JSON.stringify({
               token: account.id_token,
             }),
+            
           });
           
           if (!res.ok) {
@@ -29,7 +28,6 @@ const handler = NextAuth({
           }
 
           const data = await res.json();
-          // Save the custom JWT returned from backend into the NextAuth token
           token.backendJwt = data.token;
           token.user = data.user;
         } catch (error) {
@@ -39,7 +37,6 @@ const handler = NextAuth({
       return token;
     },
     async session({ session, token }) {
-      // Pass the backend JWT to the client session
       if (token.backendJwt) {
         session.backendJwt = token.backendJwt;
         session.user.id = token.user?._id;

@@ -7,3 +7,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## API Fetching Conventions
+
+- Do not use proxy rewrites in `proxy.js` or `middleware.js` to connect to the backend.
+- Send requests directly to the backend URL (`NEXT_PUBLIC_API_URL` in `.env`).
+- For Client Components, use the centralized `apiFetch` utility located in `lib/api.js`. It automatically retrieves the token from the session and attaches it to the Authorization header.
+- Import it like: `import { apiFetch } from "@/lib/api";` or `import { apiFetch } from "../lib/api";`.
