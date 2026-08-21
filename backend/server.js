@@ -3,8 +3,8 @@ import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
-import { loginWithGoogle } from "./controllers/authController.js";
-import { requireAuth } from "./middleware/authMiddleware.js";
+import authRoutes from "./routes/authRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
 
 dotenv.config();
 
@@ -25,11 +25,8 @@ mongoose
   .then(() => console.log("MongoDB connected"))
   .catch((err) => console.error("MongoDB connection error:", err));
 
-app.post("/auth/login", loginWithGoogle);
-
-app.get("/api/me", requireAuth, (req, res) => {
-  res.json({ message: "You are authenticated", user: req.user });
-});
+app.use("/auth", authRoutes);
+app.use("/api", userRoutes);
 
 app.get("/", (req, res) => {
     res.send("Hello World!");

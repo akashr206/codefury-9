@@ -14,3 +14,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Send requests directly to the backend URL (`NEXT_PUBLIC_API_URL` in `.env`).
 - For Client Components, use the centralized `apiFetch` utility located in `lib/api.js`. It automatically retrieves the token from the session and attaches it to the Authorization header.
 - Import it like: `import { apiFetch } from "@/lib/api";` or `import { apiFetch } from "../lib/api";`.
+
+## Design Principles
+
+- **Modularity**: Always write MODULAR code. Break down complex React components and utility functions into smaller, highly reusable pieces.
+- **SOLID**: Strictly FOLLOW SOLID Principles in all implementations to ensure maintainability and scalability.

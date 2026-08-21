@@ -27,9 +27,9 @@ const handler = NextAuth({
             throw new Error("Failed to authenticate with backend");
           }
 
-          const data = await res.json();
-          token.backendJwt = data.token;
-          token.user = data.user;
+          const responseBody = await res.json();
+          token.backendJwt = responseBody.data.token;
+          token.user = responseBody.data.user;
         } catch (error) {
           console.error("Error exchanging token with backend:", error);
         }

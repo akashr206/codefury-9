@@ -1,50 +1,22 @@
-import { OAuth2Client } from "google-auth-library";
-import jwt from "jsonwebtoken";
-import User from "../models/User.js";
-import dotenv from "dotenv";
-
-dotenv.config();
-
-const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+import { sendSuccess, sendError } from "../utils/response.js";
+import { verifyGoogleTokenAndGetUser } from "../services/authService.js";
 
 export const loginWithGoogle = async (req, res) => {
   try {
     const { token } = req.body;
     if (!token) {
-      return res.status(400).json({ error: "No token provided" });
+      return sendError(res, "No token provided", 400);
     }
 
-    const ticket = await client.verifyIdToken({
-      idToken: token,
-      audience: process.env.GOOGLE_CLIENT_ID,
-    });
-    const payload = ticket.getPayload();
-    const { sub: googleId, email, name, picture, email_verified } = payload;
+    const { token: customJwt, user } = await verifyGoogleTokenAndGetUser(token);
 
-    if (!email_verified) {
-      return res.status(403).json({ error: "Google email is not verified." });
-    }
-
-    let user = await User.findOne({ email });
-    if (user) {
-      if (!user.googleId) {
-        user.googleId = googleId;
-        user.picture = user.picture || picture;
-        await user.save();
-      }
-    } else {
-      user = await User.create({ googleId, email, name, picture });
-    }
-
-    const customJwt = jwt.sign(
-      { userId: user._id, googleId, email },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" }
-    );
-
-    res.json({ token: customJwt, user });
+    return sendSuccess(res, { token: customJwt, user }, "Login successful");
   } catch (error) {
     console.error("Authentication error:", error);
-    res.status(500).json({ error: "Internal authentication error" });
+    const message = error.message === "Google email is not verified." 
+      ? error.message 
+      : "Internal authentication error";
+    const status = error.message === "Google email is not verified." ? 403 : 500;
+    return sendError(res, message, status, error);
   }
 };
